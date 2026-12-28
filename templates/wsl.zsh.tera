@@ -1,0 +1,5 @@
+{% if os() == "linux" and get_env(name="WSL_DISTRO_NAME", default="") != "" %}
+# WSL-specific settings
+export BROWSER=wslview
+export GPG_TTY=$(tty)
+{% endif %}

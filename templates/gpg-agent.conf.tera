@@ -1,0 +1,6 @@
+default-cache-ttl 28800
+max-cache-ttl 86400
+{% if os() == "linux" and get_env(name="WSL_DISTRO_NAME", default="") != "" %}
+# WSL-specific settings
+pinentry-program /usr/bin/pinentry-gtk-2
+{% endif %}

@@ -1,7 +1,0 @@
-# General ignore
-
-README.md
-LICENSE
-.vscode
-.editorconfig
-setup.sh

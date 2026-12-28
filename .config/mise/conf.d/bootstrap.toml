@@ -1,0 +1,120 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+[bootstrap.mise_shell_activate]
+zsh = true
+
+[bootstrap.apt.sources.docker]
+uris = "https://download.docker.com/linux/ubuntu"
+components = "stable"
+key = "https://download.docker.com/linux/ubuntu/gpg"
+fingerprint = "9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88"
+
+[bootstrap.packages]
+"apt:docker-ce-cli" = "latest"
+"brew-cask:font-hack-nerd-font" = "latest"
+tree = "latest"
+util-linux = "latest"
+whois = "latest"
+zsh = "latest"
+
+[bootstrap.repos]
+"~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git", ref = "master" }
+"~/.oh-my-zsh/custom/plugins/zsh-completions" = { url = "https://github.com/zsh-users/zsh-completions.git" }
+"~/.oh-my-zsh/custom/plugins/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions.git" }
+"~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting" = { url = "https://github.com/zsh-users/zsh-syntax-highlighting.git" }
+
+[tasks.bootstrap]
+run = [
+  "install -d -m 700 ~/.ssh ~/.gnupg",
+  """
+  if command -v zsh >/dev/null 2>&1; then
+      zsh_path="$(command -v zsh)"
+      current_shell="$(awk -F: -v user="$USER" '$1 == user {print $NF}' /etc/passwd)"
+      if [ "$current_shell" != "$zsh_path" ]; then
+          printf "Changing default shell to %s...\n" "$zsh_path"
+      if [ "$(uname -s)" = "Darwin" ]; then
+          chsh -s "$zsh_path"
+      else
+          sudo usermod -s "$zsh_path" "$USER"
+      fi
+      else
+          printf "Default shell is already zsh (%s).\n" "$zsh_path"
+      fi
+  fi
+  """,
+  "mise completion zsh --install",
+  "gpgconf --kill gpg-agent || true",
+  "gpgconf --launch gpg-agent || true",
+]
+
+[settings]
+dotfiles.root = "~/dev/wrslatz/dotfiles"
+
+[dotfiles]
+"~/.zshrc" = { mode = "track" }
+"~/.zprofile" = { mode = "track" }
+"~/.profile" = { mode = "track" }
+"~/.gitconfig" = { mode = "track" }
+"~/.config/gh/config.yml" = { source = "~/dev/wrslatz/dotfiles/templates/gh-config.yml.tera", mode = "template", permissions = "0600" }
+"~/.config/ghostty/config" = { mode = "track" }
+"~/.config/mise/config.toml" = "../config.toml"
+"~/.config/mise/conf.d/bootstrap.toml" = "bootstrap.toml"
+"~/.config/starship.toml" = { mode = "track" }
+"~/.config/zsh/wsl.zsh" = { source = "~/dev/wrslatz/dotfiles/templates/wsl.zsh.tera", mode = "template" }
+"~/.gnupg/gpg-agent.conf" = { source = "~/dev/wrslatz/dotfiles/templates/gpg-agent.conf.tera", mode = "template", permissions = "0600" }
+"~/.zshenv/local-bin" = { line = 'export PATH="$HOME/.local/bin:$PATH"' }
+
+[tasks."dotfiles:git-status"]
+description = "Check for uncommitted dotfiles changes or drift"
+run = """
+if [ -n "$(mise dotfiles git -- status --porcelain)" ]; then
+  printf "Error: dotfiles repo working directory is not clean. Commit or stash before syncing.\n"
+  mise dotfiles git -- --no-pager diff
+  exit 1
+fi
+printf "Dotfiles repo working directory is clean.\n"
+"""
+
+[tasks."dotfiles:update"]
+description = "Verify clean dotfiles repo, pull latest remote changes"
+depends = ["dotfiles:git-status"]
+run = """
+printf "Pulling latest dotfiles...\n"
+mise dotfiles git -- pull --ff-only
+printf "Dotfiles pulled.\n"
+"""
+
+[tasks."dotfiles:apply"]
+description = "Apply dotfiles updates"
+run = """
+printf "Applying latest dotfiles...\n"
+mise dotfiles apply
+printf "Dotfiles applied.\n"
+"""
+
+[tasks."dotfiles:save"]
+description = "Save local changes (e.g. VS Code extensions) and show the diff"
+depends = ["dotfiles:git-status"]
+run = """
+# Sync modified local files back into the dotfiles repository
+mise dotfiles save
+
+if [ -n "$(mise dotfiles git -- status --porcelain)" ]; then
+  printf "Changes detected in dotfiles repo:\n"
+  mise dotfiles git -- --no-pager diff
+  printf "\nReview the diff above, then commit and push when ready.\n"
+else
+  printf "No dotfiles changes detected.\n"
+fi
+"""
+
+[tasks.update]
+description = "Full sync: pull dotfiles -> bootstrap deps -> upgrade tools/repos -> push changes"
+run = [
+  "mise run dotfiles:pull",
+  "mise run dotfiles:apply",
+  "mise bootstrap --update",
+  "mise upgrade",
+  "mise dotfiles status",
+  "mise run dotfiles:save",
+]

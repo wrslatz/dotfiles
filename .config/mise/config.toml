@@ -1,0 +1,26 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+[settings]
+legacy_version_file = true
+pin = true
+locked = true
+locked_verify_provenance = true
+
+[env]
+GOPATH = "{{env.HOME}}/go"
+_.path = [
+  "{{env.HOME}}/.local/bin",
+  "{{env.HOME}}/go/bin",
+  "{{env.HOME}}/.cargo/bin",
+]
+
+[tools]
+claude = { version = "latest", auto_update = true }
+copilot = { version = "latest", auto_update = true }
+docker-cli = "29.10.2"
+docker-compose = { version = "5.8.1", postinstall = "mkdir -p ~/.docker/cli-plugins && ln -sf \"$MISE_TOOL_INSTALL_PATH/docker-cli-plugin-docker-compose\" ~/.docker/cli-plugins/docker-compose" }
+"github:docker/buildx" = { version = "0.39.1", postinstall = "mkdir -p ~/.docker/cli-plugins && ln -sf \"$MISE_TOOL_INSTALL_PATH/\"*buildx* ~/.docker/cli-plugins/docker-buildx" }
+gh = "2.108.0"
+llmfit = "1.1.28"
+rust = "1.101.0"
+starship = "1.28.1"

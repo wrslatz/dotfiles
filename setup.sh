@@ -9,113 +9,47 @@
 
 # Explain what the script does and prompt for confirmation
 printf "This script will set up your system with the following:\n"
-printf "1. Install and change your default shell to zsh\n"
-printf "2. Install git (dependency of Homebrew)\n"
-printf "3. Install Homebrew\n"
-printf "4. Install oh-my-zsh framework\n"
-printf "5. Install Rust\n"
-printf "6. Install chezmoi and apply wrslatz's dotfiles configuration\n"
+printf "1. Install mise\n"
+printf "2. Install gh, git, and authenticate\n"
+printf "3. Bootstrap (apply wrslatz's dotfiles, system bootstrapping, global tools)\n"
 printf "Do you want to proceed? (y/n) "
 read -r PROCEED_REPLY
 printf "\n"
 if [ "$PROCEED_REPLY" = "y" ] || [ "$PROCEED_REPLY" = "Y" ]; then
-    printf "Proceeding with setup...\n"
+	printf "Proceeding with setup...\n"
 else
-    printf "Setup aborted.\n"
-    exit 1
+	printf "Setup aborted.\n"
+	exit 1
 fi
 
-# Install zsh, if necessary
-if [ -n "$ZSH_VERSION" ]; then
-    printf "Current shell is already zsh.\n"
+# Check if mise is installed, if not, install it
+if command -v mise >/dev/null 2>&1; then
+	printf "mise is already installed.\n"
 else
-    ZSH_PATH=$(command -v zsh)
-    if [ -z "$ZSH_PATH" ]; then
-        printf "zsh not found in PATH. Installing zsh...\n"
-        sudo apt install zsh
-    else
-        printf "zsh is already installed.\n"
-    fi
+	printf "Installing mise...\n"
+	curl -fsSL https://mise.run | sh
+	export PATH="$HOME/.local/bin:$PATH"
 fi
 
-# Set zsh as the default shell for the user, if not already set
-CURRENT_SHELL=$(awk -F: -v user="$USER" '$1 == user {print $NF}' /etc/passwd)
-if [ "$CURRENT_SHELL" != "$(command -v zsh)" ]; then
-    printf "Changing default shell to zsh...\n"
-    sudo usermod -s "$(command -v zsh)" "$USER"
-else
-    printf "Default shell is already zsh.\n"
-fi
+# Authenticate gh and git
+printf "Authenticating gh and git...\n"
+mise exec gh@latest -- gh auth login --hostname github.com --git-protocol https --web
+mise exec gh@latest -- gh auth setup-git --hostname github.com
 
-# Install git (prerequisite for Homebrew), if not already installed
-if command -v git >/dev/null 2>&1; then
-    printf 'git is already installed.\n'
-else
-    printf 'Installing git...\n'
-    sudo apt install git
-fi
-
-# Install Homebrew, if necessary
-if command -v brew >/dev/null 2>&1; then
-    printf 'Homebrew is already installed.\n'
-else
-    printf 'Installing Homebrew...\n'
-    # Only install Homebrew, do not modify shell files as they are managed by chezmoi
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-fi
-
-# Add Homebrew to PATH for the current session
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-# Verify Homebrew installation
-if command -v brew >/dev/null 2>&1; then
-    printf "Homebrew installation verified.\n"
-else
-    printf "Homebrew installation failed. Exiting.\n"
-    exit 1
-fi
-
-# Install oh-my-zsh, if necessary
-if [ -d "$HOME/.oh-my-zsh" ]; then
-    printf "oh-my-zsh is already installed.\n"
-else
-    printf "Installing oh-my-zsh...\n"
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-fi
-
-# Install Rust, if necessary
-if command -v rustc >/dev/null 2>&1; then
-    printf "Rust is already installed.\n"
-else
-    printf "Installing Rust...\n"
-    sh -c "$(curl https://sh.rustup.rs -fsSL)"
-fi
-
-
-# Install chezmoi, if necessary
-if command -v chezmoi >/dev/null 2>&1; then
-    printf "chezmoi is already installed.\n"
-else
-    printf "Installing chezmoi...\n"
-    brew install chezmoi
-fi
-
-# Initialize and apply chezmoi configuration
-printf "Initializing chezmoi with wrslatz's dotfiles...\n"
-chezmoi init wrslatz --verbose
-chezmoi git pull
-
-printf "Review changes to be applied by chezmoi...\n"
-chezmoi diff
-
-# Prompt yes or no before applying changes
-printf "Apply these changes? (y/n) "
-read -r APPLY_CHANGES_REPLY
-printf "\n"
-if [ "$APPLY_CHANGES_REPLY" = "y" ] || [ "$APPLY_CHANGES_REPLY" = "Y" ]; then
-    chezmoi apply -v
-else
-    printf "Exiting.\n"
-    exit 1
-fi
-
+# Adopt wrslatz's dotfiles
+printf "Adopting wrslatz's dotfiles and bootstrapping...\n"
+printf "If any of the dotfiles already exist, mise will stop to review them.\n"
+printf "Run the following commands to review and apply the changes:\n"
+printf "    mise dot status\n"
+printf "    mise dot pull --take-remote-all\n"
+printf "or choose per file:\n"
+printf "    mise dot pull --keep-local <file>\n"
+printf "    mise dot pull --take-remote <file>\n"
+mise bootstrap --adopt you/setup
+# TODO: preview conflicts ahead of time and prompt to accept
+# mise bootstrap --adopt you/setup --dry-run --json | jq -r '.paths[] | select(.conflict) | .path'
+mise lock --global
+mise dot status
+mise doctor
+printf "Finished adopting wrslatz's dotfiles and bootstrapping.\n"
 printf "Setup complete! Please restart your terminal to apply all changes.\n"

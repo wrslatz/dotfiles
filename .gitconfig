@@ -4,7 +4,7 @@
 	signingkey = E946EC2984706455F552F15017927ECF7078E6D4
 [credential "https://github.com"]
 	helper = 
-	helper = !/home/linuxbrew/.linuxbrew/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [commit]
 	gpgsign = true
 [tag]

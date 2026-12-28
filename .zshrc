@@ -2,24 +2,9 @@
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 export PATH=/usr/local/bin:$PATH
 export PATH="$HOME/.local/bin:$PATH"
-export PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
-export PATH="/home/linuxbrew/.linuxbrew/sbin:$PATH"
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
-FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
-
-# Set name of the theme to load --- if set to "random", it will
-# load a random theme each time oh-my-zsh is loaded, in which case,
-# to know which specific one was loaded, run: echo $RANDOM_THEME
-# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-ZSH_THEME=""
-
-# Set list of themes to pick from when loading at random
-# Setting this variable when ZSH_THEME=random will cause zsh to load
-# a theme from this variable instead of looking in $ZSH/themes/
-# If set to an empty array, this variable will have no effect.
-# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
 
 # Uncomment the following line to use case-sensitive completion.
 # CASE_SENSITIVE="true"
@@ -75,51 +60,29 @@ ZSH_THEME=""
 ######################################################
 
 # Load custom completions
-fpath=(~/.oh-my-zsh/custom/completions $fpath)
+fpath=(
+	"${ZSH_CUSTOM:-$ZSH/custom}/plugins/zsh-completions/src"
+	"$HOME/.local/share/zsh/site-functions"
+	$fpath
+)
+autoload -Uz compinit && compinit
 
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+# shuck: disable=C003
+source $ZSH/oh-my-zsh.sh
 
-# Brew ZSH
-if type brew &>/dev/null; then
-    FPATH=$FPATH:$(brew --prefix)/share/zsh-completions
-    autoload -Uz compinit
-    compinit
-fi
-source $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
+[[ -f "$ZSH_CUSTOM/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] &&
+	# shuck: disable=C003
+	source "$ZSH_CUSTOM/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
+[[ -f "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] &&
+	# shuck: disable=C003
+	source "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
-# GitHub Copilot
-copilot completion zsh > "${fpath[1]}/_copilot"
-
-# Go
-export GOROOT="$(brew --prefix golang)/libexec"
-# export GOROOT=/usr/local/go
-export GOPATH=$HOME/go
-export PATH=$GOPATH/bin:$GOROOT/bin:$PATH
-
-# Node.js
-eval "$(fnm env --use-on-cd)"
+# Activate mise
+eval "$(mise activate zsh)"
 
 # Starship
 eval "$(starship init zsh)"
-
-{{ if eq .chezmoi.os "linux" }}
-{{   if (.chezmoi.kernel.osrelease | lower | contains "microsoft") }}
-# WSL-specific settings
-export BROWSER=wslview
-export GPG_TTY=$(tty)
-
-{{   end }}
-{{ end }}
-
-# Which plugins would you like to load?
-# Standard plugins can be found in $ZSH/plugins/
-# Custom plugins may be added to $ZSH_CUSTOM/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
-# Add wisely, as too many plugins slow down shell startup.
-plugins=(git gh fnm docker dotnet rust)
-
-source $ZSH/oh-my-zsh.sh
 
 # User configuration
 
@@ -147,9 +110,11 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-# Lines configured by zsh-newuser-install
 HISTFILE=~/.histfile
 HISTSIZE=1000
 SAVEHIST=1000
 bindkey -e
-# End of lines configured by zsh-newuser-install
+
+# Load WSL-specific configuration if it exists
+# shuck: disable=C003
+[[ -f "$HOME/.config/zsh/wsl.zsh" ]] && source "$HOME/.config/zsh/wsl.zsh"
