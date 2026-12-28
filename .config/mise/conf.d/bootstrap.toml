@@ -51,6 +51,9 @@ run = [
 [settings]
 dotfiles.root = "~/dev/wrslatz/dotfiles"
 
+[env]
+DOTFILES_DIR = "{{ env.HOME }}/dev/wrslatz/dotfiles"
+
 [dotfiles]
 "~/.zshrc" = { mode = "track" }
 "~/.zprofile" = { mode = "track" }
@@ -68,9 +71,10 @@ dotfiles.root = "~/dev/wrslatz/dotfiles"
 [tasks."dotfiles:git-status"]
 description = "Check for uncommitted dotfiles changes or drift"
 run = """
-if [ -n "$(mise dotfiles git -- status --porcelain)" ]; then
+set -euo pipefail
+if [ -n "$(git -C "$DOTFILES_DIR" status --porcelain)" ]; then
   printf "Error: dotfiles repo working directory is not clean. Commit or stash before syncing.\n"
-  mise dotfiles git -- --no-pager diff
+  git -C "$DOTFILES_DIR" --no-pager diff
   exit 1
 fi
 printf "Dotfiles repo working directory is clean.\n"
@@ -80,8 +84,9 @@ printf "Dotfiles repo working directory is clean.\n"
 description = "Verify clean dotfiles repo, pull latest remote changes"
 depends = ["dotfiles:git-status"]
 run = """
+set -euo pipefail
 printf "Pulling latest dotfiles...\n"
-mise dotfiles git -- pull --ff-only
+git -C "$DOTFILES_DIR" pull --ff-only
 printf "Dotfiles pulled.\n"
 """
 
@@ -97,12 +102,13 @@ printf "Dotfiles applied.\n"
 description = "Save local changes (e.g. VS Code extensions) and show the diff"
 depends = ["dotfiles:git-status"]
 run = """
+set -euo pipefail
 # Sync modified local files back into the dotfiles repository
 mise dotfiles save
 
-if [ -n "$(mise dotfiles git -- status --porcelain)" ]; then
+if [ -n "$(git -C "$DOTFILES_DIR" status --porcelain)" ]; then
   printf "Changes detected in dotfiles repo:\n"
-  mise dotfiles git -- --no-pager diff
+  git -C "$DOTFILES_DIR" --no-pager diff
   printf "\nReview the diff above, then commit and push when ready.\n"
 else
   printf "No dotfiles changes detected.\n"
@@ -110,9 +116,9 @@ fi
 """
 
 [tasks.update]
-description = "Full sync: pull dotfiles -> bootstrap deps -> upgrade tools/repos -> push changes"
+description = "Full sync: update dotfiles -> bootstrap deps -> upgrade tools/repos -> push changes"
 run = [
-  "mise run dotfiles:pull",
+  "mise run dotfiles:update",
   "mise run dotfiles:apply",
   "mise bootstrap --update",
   "mise upgrade",
