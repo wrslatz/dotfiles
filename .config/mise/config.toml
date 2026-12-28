@@ -2,9 +2,10 @@
 
 [settings]
 legacy_version_file = true
-pin = true
 locked = true
 locked_verify_provenance = true
+pin = true
+self_update.auto = true
 
 [env]
 GOPATH = "{{env.HOME}}/go"
