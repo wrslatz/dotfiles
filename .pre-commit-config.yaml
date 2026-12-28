@@ -1,0 +1,40 @@
+# .pre-commit-config.yaml
+repos:
+  - repo: local
+    hooks:
+      - id: taplo-fmt
+        name: taplo fmt
+        entry: taplo fmt
+        language: system
+        types: [toml]
+
+      - id: taplo-lint
+        name: taplo lint
+        entry: taplo lint
+        language: system
+        types: [toml]
+
+      - id: shuck-format
+        name: shuck format
+        entry: shuck format
+        language: system
+        types: [shell]
+
+      - id: shuck-check
+        name: shuck check
+        entry: shuck check
+        language: system
+        types_or: [shell, yaml]
+
+      - id: arbitre
+        name: arbitre
+        entry: arbitre
+        language: system
+        files: ^\.github/(workflows|actions)/.*\.ya?ml$
+        pass_filenames: true
+
+      - id: lock-check
+        name: lock check
+        entry: mise run lock:check
+        language: system
+        pass_filenames: false

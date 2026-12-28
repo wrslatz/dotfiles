@@ -1,0 +1,83 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+[tools]
+arbitre = "3.2.0"
+"github:ewhauser/shuck" = "0.2.13"
+prek = "0.6.2"
+rumdl = "0.4.4"
+shellcheck = "0.12.0"
+taplo = "0.10.0"
+
+[tools."github:github/gh-actions-lock"]
+version = "latest"
+postinstall = """
+bin="$(find "$MISE_TOOL_INSTALL_PATH" -maxdepth 3 -type f -executable | head -n 1)"
+if [ -z "$bin" ]; then
+  printf "Error: no executable found in %s\n" "$MISE_TOOL_INSTALL_PATH" >&2
+  ls -la "$MISE_TOOL_INSTALL_PATH" >&2
+  exit 1
+fi
+ext_dir="${XDG_DATA_HOME:-$HOME/.local/share}/gh/extensions/gh-actions-lock"
+mkdir -p "$ext_dir"
+ln -sf "$bin" "$ext_dir/gh-actions-lock"
+"""
+
+[tasks.setup]
+description = "Setup the project after install"
+depends = ["prek:hooks-install"]
+
+[tasks."prek:hooks-install"]
+description = "Install pre-commit hooks"
+run = ["prek install"]
+
+[tasks."fmt:toml"]
+description = "Format TOML files"
+run = ["taplo fmt"]
+
+[tasks."fmt:shell"]
+description = "Format shell files"
+run = ["shuck format ."]
+
+[tasks."fmt:check:toml"]
+description = "Check TOML formatting without modifying files"
+run = ["taplo fmt --check"]
+
+[tasks."fmt:check:shell"]
+description = "Check shell formatting without modifying files"
+run = ["shuck format --check ."]
+
+[tasks.fmt]
+description = "Format TOML and shell files in place"
+run = ["taplo fmt", "shuck format ."]
+
+[tasks."fmt:check"]
+description = "Check formatting without modifying files"
+run = ["mise run fmt:check:toml", "mise run fmt:check:shell"]
+
+[tasks."lint:toml"]
+description = "Lint TOML files"
+run = ["taplo lint"]
+
+[tasks."lint:fix:toml"]
+description = "Fix TOML linting issues"
+run = ["taplo lint --fix"]
+
+[tasks."lint:shell"]
+description = "Lint shell scripts"
+run = ["shuck check ."]
+
+[tasks."lint:workflows"]
+description = "Lint GitHub Actions workflows"
+run = ["arbitre"]
+
+[tasks.lint]
+description = "Lint the project"
+run = ["mise run lint:toml", "mise run lint:shell", "mise run lint:workflows"]
+
+[tasks."lock:check"]
+description = "Check that the lockfile is up to date"
+run = ["mise lock --check --quiet"]
+
+[tasks.verify]
+description = "Run all formatting and lint checks"
+run = ["mise run fmt:check", "mise run lint", "mise run lock:check"]

@@ -2,16 +2,29 @@
 
 My dotfiles for my local environment setup
 
-- [chezmoi](https://www.chezmoi.io/) for managing dotfiles
+- [mise](https://mise.jdx.dev/) for managing system setup, dotfiles, and tools
 - Zsh, [Oh My Zsh](https://ohmyz.sh/), and [Starship](https://starship.rs/) for shell and prompt
-- [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) for managing dependencies
-- [Visual Studio Code](https://code.visualstudio.com/) for IDE
 
-Currently not managed by chezmoi
+Currently not managed automatically:
 
-- apt dependencies
-- gpg keys
+- gpg keys and other secrets
 
 ## Usage
 
 To setup a new machine, review and follow the instructions in [`setup.sh`](setup.sh).
+
+## Development
+
+Install the project dependencies:
+
+```shell
+mise install && mise run setup
+```
+
+[mise.toml](mise.toml) defines the tools and versions used by this project, as well as the tasks to run.
+
+To verify changes to the project:
+
+```shell
+mise run verify
+```
