@@ -55,15 +55,18 @@ dotfiles.root = "~/dev/wrslatz/dotfiles"
 DOTFILES_DIR = "{{ env.HOME }}/dev/wrslatz/dotfiles"
 
 [dotfiles]
-"~/.zshrc" = { mode = "track" }
-"~/.zprofile" = { mode = "track" }
-"~/.profile" = { mode = "track" }
-"~/.gitconfig" = { mode = "track" }
-"~/.config/gh/config.yml" = { source = "~/dev/wrslatz/dotfiles/templates/gh-config.yml.tera", mode = "template", permissions = "0600" }
-"~/.config/ghostty/config" = { mode = "track" }
+# mise config
 "~/.config/mise/config.toml" = "../config.toml"
 "~/.config/mise/conf.d/bootstrap.toml" = "bootstrap.toml"
-"~/.config/starship.toml" = { mode = "track" }
+# main files
+"~/.zshrc" = "~/dev/wrslatz/dotfiles/.zshrc"
+"~/.zprofile" = "~/dev/wrslatz/dotfiles/.zprofile"
+"~/.profile" = "~/dev/wrslatz/dotfiles/.profile"
+"~/.gitconfig" = "~/dev/wrslatz/dotfiles/.gitconfig"
+"~/.config/ghostty/config" = "~/dev/wrslatz/dotfiles/.config/ghostty/config"
+"~/.config/starship.toml" = "~/dev/wrslatz/dotfiles/.config/starship.toml"
+# templates
+"~/.config/gh/config.yml" = { source = "~/dev/wrslatz/dotfiles/templates/gh-config.yml.tera", mode = "template", permissions = "0600" }
 "~/.config/zsh/wsl.zsh" = { source = "~/dev/wrslatz/dotfiles/templates/wsl.zsh.tera", mode = "template" }
 "~/.gnupg/gpg-agent.conf" = { source = "~/dev/wrslatz/dotfiles/templates/gpg-agent.conf.tera", mode = "template", permissions = "0600" }
 "~/.zshenv/local-bin" = { line = 'export PATH="$HOME/.local/bin:$PATH"' }
