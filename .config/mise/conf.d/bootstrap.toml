@@ -65,6 +65,7 @@ DOTFILES_DIR = "{{ env.HOME }}/dev/wrslatz/dotfiles"
 "~/.gitconfig" = "~/dev/wrslatz/dotfiles/.gitconfig"
 "~/.config/ghostty/config" = "~/dev/wrslatz/dotfiles/.config/ghostty/config"
 "~/.config/starship.toml" = "~/dev/wrslatz/dotfiles/.config/starship.toml"
+"~/.oh-my-zsh/custom/aliases.zsh" = "~/dev/wrslatz/dotfiles/.oh-my-zsh/custom/aliases.zsh"
 # templates
 "~/.config/gh/config.yml" = { source = "~/dev/wrslatz/dotfiles/templates/gh-config.yml.tera", mode = "template", permissions = "0600" }
 "~/.config/zsh/wsl.zsh" = { source = "~/dev/wrslatz/dotfiles/templates/wsl.zsh.tera", mode = "template" }
