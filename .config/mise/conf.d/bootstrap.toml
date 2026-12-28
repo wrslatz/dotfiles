@@ -124,4 +124,5 @@ run = [
   "mise upgrade",
   "mise dotfiles status",
   "mise run dotfiles:save",
+  "mise doctor",
 ]
