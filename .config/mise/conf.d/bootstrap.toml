@@ -126,6 +126,8 @@ run = [
   "mise run dotfiles:apply",
   "mise bootstrap --update",
   "mise upgrade",
+  "mise bootstrap packages upgrade",
+  "sudo apt update && sudo apt upgrade -y",
   "mise dotfiles status",
   "mise run dotfiles:save",
   "mise doctor",
