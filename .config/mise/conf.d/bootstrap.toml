@@ -59,8 +59,10 @@ DOTFILES_DIR = "{{ env.HOME }}/dev/wrslatz/dotfiles"
 
 [dotfiles]
 # mise config
+"~/.config/mise/miserc.toml" = "../miserc.toml"
 "~/.config/mise/config.toml" = "../config.toml"
 "~/.config/mise/conf.d/bootstrap.toml" = "bootstrap.toml"
+"~/.config/mise/conf.d/mise.ubuntu-laptop.toml" = "mise.ubuntu-laptop.toml"
 # main files
 "~/.zshrc" = "~/dev/wrslatz/dotfiles/.zshrc"
 "~/.zprofile" = "~/dev/wrslatz/dotfiles/.zprofile"
@@ -71,7 +73,7 @@ DOTFILES_DIR = "{{ env.HOME }}/dev/wrslatz/dotfiles"
 "~/.oh-my-zsh/custom/aliases.zsh" = "~/dev/wrslatz/dotfiles/.oh-my-zsh/custom/aliases.zsh"
 # templates
 "~/.config/gh/config.yml" = { source = "~/dev/wrslatz/dotfiles/templates/gh-config.yml.tera", mode = "template", permissions = "0600" }
-"~/.config/zsh/wsl.zsh" = { source = "~/dev/wrslatz/dotfiles/templates/wsl.zsh.tera", mode = "template" }
+"~/.config/zsh/env.zsh" = { source = "~/dev/wrslatz/dotfiles/templates/env.zsh.tera", mode = "template" }
 "~/.gnupg/gpg-agent.conf" = { source = "~/dev/wrslatz/dotfiles/templates/gpg-agent.conf.tera", mode = "template", permissions = "0600" }
 "~/.zshenv/local-bin" = { line = 'export PATH="$HOME/.local/bin:$PATH"' }
 

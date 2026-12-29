@@ -78,6 +78,11 @@ ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 	# shuck: disable=C003
 	source "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
+# Load env-specific configuration if it exists
+# Loaded before mise to set MISE_ENV
+# shuck: disable=C003
+[[ -f "$HOME/.config/zsh/env.zsh" ]] && source "$HOME/.config/zsh/env.zsh"
+
 # Activate mise
 eval "$(mise activate zsh)"
 
@@ -114,7 +119,3 @@ HISTFILE=~/.histfile
 HISTSIZE=1000
 SAVEHIST=1000
 bindkey -e
-
-# Load WSL-specific configuration if it exists
-# shuck: disable=C003
-[[ -f "$HOME/.config/zsh/wsl.zsh" ]] && source "$HOME/.config/zsh/wsl.zsh"
