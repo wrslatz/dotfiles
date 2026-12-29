@@ -24,6 +24,9 @@ zsh = "latest"
 "~/.oh-my-zsh/custom/plugins/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions.git" }
 "~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting" = { url = "https://github.com/zsh-users/zsh-syntax-highlighting.git" }
 
+[bootstrap.hooks]
+post-dotfiles = "mise completion zsh --install"
+
 [tasks.bootstrap]
 run = [
   "install -d -m 700 ~/.ssh ~/.gnupg",
