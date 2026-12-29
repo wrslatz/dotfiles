@@ -22,7 +22,7 @@ docker-cli = "29.10.2"
 docker-compose = { version = "5.8.1", postinstall = "mkdir -p ~/.docker/cli-plugins && ln -sf \"$MISE_TOOL_INSTALL_PATH/docker-cli-plugin-docker-compose\" ~/.docker/cli-plugins/docker-compose" }
 "github:docker/buildx" = { version = "0.39.1", postinstall = "mkdir -p ~/.docker/cli-plugins && ln -sf \"$MISE_TOOL_INSTALL_PATH/\"*buildx* ~/.docker/cli-plugins/docker-buildx" }
 gh = "2.108.0"
+go = "1.27.5"
 llmfit = "1.1.28"
 rust = "1.101.0"
 starship = "1.28.1"
-go = "1.27.5"
