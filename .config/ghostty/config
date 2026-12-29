@@ -49,7 +49,8 @@
 # resize-overlay-duration = 4s 200ms
 
 copy-on-select = clipboard
-theme = GitHub Dark Default
-cursor-style = block
 cursor-color = white
+cursor-style = block
+keybind = ctrl+v=paste_from_clipboard
 shell-integration-features = no-cursor, sudo
+theme = GitHub Dark Default
