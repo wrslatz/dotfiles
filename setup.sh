@@ -1,5 +1,5 @@
 #!/bin/sh
-# setup.sh: Setup script to initialize a new system with zsh, Homebrew, oh-my-zsh, and wrslatz's dotfiles managed by chezmoi.
+# setup.sh: Setup script to initialize a new system with mise, gh, git, and wrslatz's dotfiles.
 # To download this script, run:
 #   curl -fsSL https://raw.githubusercontent.com/wrslatz/dotfiles/main/setup.sh -o setup.sh
 # Then, review the script to ensure you trust it, and then execute it with:
@@ -7,7 +7,8 @@
 # You can remove the script after setup completes, if desired:
 #   rm setup.sh
 
-# Explain what the script does and prompt for confirmation
+set -eu
+
 printf "This script will set up your system with the following:\n"
 printf "1. Install mise\n"
 printf "2. Install gh, git, and authenticate\n"
@@ -22,34 +23,58 @@ else
 	exit 1
 fi
 
-# Check if mise is installed, if not, install it
+# 1. Check required prerequisite commands before running
+for cmd in curl git; do
+	if ! command -v "$cmd" >/dev/null 2>&1; then
+		printf "Error: '%s' is required but not installed.\n" "$cmd" >&2
+		exit 1
+	fi
+done
+
+# 2. Check if mise is installed, if not, install it
 if command -v mise >/dev/null 2>&1; then
-	printf "mise is already installed.\n"
+	printf "mise is already installed (%s).\n" "$(mise --version)"
 else
 	printf "Installing mise...\n"
 	curl -fsSL https://mise.run | sh
 	export PATH="$HOME/.local/bin:$PATH"
+	if ! command -v mise >/dev/null 2>&1; then
+		printf "Error: mise installation failed or is not on PATH.\n" >&2
+		exit 1
+	fi
 fi
 
-# Authenticate gh and git
-printf "Authenticating gh and git...\n"
-mise exec gh@latest -- gh auth login --hostname github.com --git-protocol https --web
+# 3. Authenticate gh and git (skip login if already authenticated)
+if mise exec gh@latest -- gh auth status --hostname github.com >/dev/null 2>&1; then
+	printf "gh is already authenticated with github.com.\n"
+else
+	printf "Authenticating gh and git...\n"
+	mise exec gh@latest -- gh auth login --hostname github.com --git-protocol https --web
+fi
 mise exec gh@latest -- gh auth setup-git --hostname github.com
 
-# Adopt wrslatz's dotfiles
+# 4. Adopt wrslatz's dotfiles (handle already-adopted / conflict exit cleanly)
 printf "Adopting wrslatz's dotfiles and bootstrapping...\n"
-printf "If any of the dotfiles already exist, mise will stop to review them.\n"
-printf "Run the following commands to review and apply the changes:\n"
-printf "    mise dot status\n"
-printf "    mise dot pull --take-remote-all\n"
-printf "or choose per file:\n"
-printf "    mise dot pull --keep-local <file>\n"
-printf "    mise dot pull --take-remote <file>\n"
-mise bootstrap --adopt you/setup
-# TODO: preview conflicts ahead of time and prompt to accept
-# mise bootstrap --adopt you/setup --dry-run --json | jq -r '.paths[] | select(.conflict) | .path'
+if ! mise bootstrap --adopt wrslatz/dotfiles; then
+	printf "\nmise bootstrap --adopt stopped (likely due to existing dotfiles or conflicts).\n"
+	printf "Review and apply changes with:\n"
+	printf "    mise dot status\n"
+	printf "    mise dot pull --take-remote-all\n"
+	printf "or choose per file:\n"
+	printf "    mise dot pull --keep-local <file>\n"
+	printf "    mise dot pull --take-remote <file>\n"
+	exit 1
+fi
+
+# 5. Lock, status, and doctor checks (don't abort the summary on doctor warnings)
 mise lock --global
-mise dot status
-mise doctor
+if ! mise dot status; then
+	printf "\nWarning: mise dot status reported issues above. Review them before continuing.\n"
+fi
+
+if ! mise doctor; then
+	printf "\nWarning: mise doctor reported issues above. Review them before continuing.\n"
+fi
+
 printf "Finished adopting wrslatz's dotfiles and bootstrapping.\n"
 printf "Setup complete! Please restart your terminal to apply all changes.\n"
