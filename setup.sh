@@ -1,7 +1,7 @@
 #!/bin/sh
 # setup.sh: Setup script to initialize a new system with mise, gh, git, and wrslatz's dotfiles.
 # To download this script, run:
-#   curl -fsSL https://raw.githubusercontent.com/wrslatz/dotfiles/main/setup.sh -o setup.sh
+#   curl -fL# https://raw.githubusercontent.com/wrslatz/dotfiles/main/setup.sh -o setup.sh
 # Then, review the script to ensure you trust it, and then execute it with:
 #   sh setup.sh
 # You can remove the script after setup completes, if desired:
@@ -56,7 +56,7 @@ mise exec gh@latest -- gh auth setup-git --hostname github.com
 # 4. Adopt wrslatz's dotfiles (handle already-adopted / conflict exit cleanly)
 printf "Adopting wrslatz's dotfiles and bootstrapping...\n"
 mkdir -p "$HOME/dev/wrslatz"
-if ! mise bootstrap --from wrslatz/dotfiles --from-dir "$HOME/dev/wrslatz/dotfiles"; then
+if ! mise bootstrap --from https://github.com/wrslatz/dotfiles.git --from-dir "$HOME/dev/wrslatz/dotfiles"; then
 	printf "mise bootstrap stopped (likely due to existing dotfiles or conflicts).\n"
 	printf "Review and apply changes with:\n"
 	printf "    mise dot status\n"
