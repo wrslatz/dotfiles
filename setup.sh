@@ -56,7 +56,7 @@ mise exec gh@latest -- gh auth setup-git --hostname github.com
 # 4. Adopt wrslatz's dotfiles (handle already-adopted / conflict exit cleanly)
 printf "Adopting wrslatz's dotfiles and bootstrapping...\n"
 mkdir -p "$HOME/dev/wrslatz"
-if ! mise bootstrap --adopt wrslatz/dotfiles --path "$HOME/dev/wrslatz/dotfiles"; then
+if ! mise bootstrap --adopt wrslatz/dotfiles --from-dir "$HOME/dev/wrslatz/dotfiles"; then
 	printf "\nmise bootstrap --adopt stopped (likely due to existing dotfiles or conflicts).\n"
 	printf "Review and apply changes with:\n"
 	printf "    mise dot status\n"
