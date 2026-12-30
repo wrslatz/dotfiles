@@ -1,0 +1,52 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+[bootstrap.mise_shell_activate]
+zsh = true
+
+[bootstrap.apt.sources.docker]
+uris = "https://download.docker.com/linux/ubuntu"
+components = "stable"
+key = "https://download.docker.com/linux/ubuntu/gpg"
+fingerprint = "9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88"
+
+[bootstrap.packages]
+"apt:docker-ce-cli" = "latest"
+"apt:pinentry-gtk2" = "latest"
+"brew-cask:font-hack-nerd-font" = "latest"
+tree = "latest"
+util-linux = "latest"
+whois = "latest"
+zsh = "latest"
+
+[bootstrap.repos]
+"~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git", ref = "master" }
+"~/.oh-my-zsh/custom/plugins/zsh-completions" = { url = "https://github.com/zsh-users/zsh-completions.git" }
+"~/.oh-my-zsh/custom/plugins/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions.git" }
+"~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting" = { url = "https://github.com/zsh-users/zsh-syntax-highlighting.git" }
+
+[bootstrap.hooks]
+post-dotfiles = "mise completion zsh --install"
+
+[tasks.bootstrap]
+run = [
+  "install -d -m 700 ~/.ssh ~/.gnupg",
+  """
+  if command -v zsh >/dev/null 2>&1; then
+      zsh_path="$(command -v zsh)"
+      current_shell="$(awk -F: -v user="$USER" '$1 == user {print $NF}' /etc/passwd)"
+      if [ "$current_shell" != "$zsh_path" ]; then
+          printf "Changing default shell to %s...\n" "$zsh_path"
+      if [ "$(uname -s)" = "Darwin" ]; then
+          chsh -s "$zsh_path"
+      else
+          sudo usermod -s "$zsh_path" "$USER"
+      fi
+      else
+          printf "Default shell is already zsh (%s).\n" "$zsh_path"
+      fi
+  fi
+  """,
+  "mise completion zsh --install",
+  "gpgconf --kill gpg-agent || true",
+  "gpgconf --launch gpg-agent || true",
+]
