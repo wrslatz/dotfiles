@@ -8,19 +8,19 @@ DOTFILES_DIR = "{{ env.HOME }}/dev/wrslatz/dotfiles"
 
 [dotfiles]
 # mise config
-"~/.config/mise" = "~/dev/wrslatz/dotfiles/.config/mise"
+"~/.config/mise" = ".."
 # main files
-"~/.zshrc" = "~/dev/wrslatz/dotfiles/.zshrc"
-"~/.zprofile" = "~/dev/wrslatz/dotfiles/.zprofile"
-"~/.profile" = "~/dev/wrslatz/dotfiles/.profile"
-"~/.gitconfig" = "~/dev/wrslatz/dotfiles/.gitconfig"
-"~/.config/ghostty/config" = "~/dev/wrslatz/dotfiles/.config/ghostty/config"
-"~/.config/starship.toml" = "~/dev/wrslatz/dotfiles/.config/starship.toml"
-"~/.oh-my-zsh/custom/aliases.zsh" = "~/dev/wrslatz/dotfiles/.oh-my-zsh/custom/aliases.zsh"
+"~/.zshrc" = "../../../.zshrc"
+"~/.zprofile" = "../../../.zprofile"
+"~/.profile" = "../../../.profile"
+"~/.gitconfig" = "../../../.gitconfig"
+"~/.config/ghostty/config" = "../../../.config/ghostty/config"
+"~/.config/starship.toml" = "../../../.config/starship.toml"
+"~/.oh-my-zsh/custom/aliases.zsh" = "../../../.oh-my-zsh/custom/aliases.zsh"
 # templates
-"~/.config/gh/config.yml" = { source = "~/dev/wrslatz/dotfiles/templates/gh-config.yml.tera", mode = "template", permissions = "0600" }
-"~/.config/zsh/env.zsh" = { source = "~/dev/wrslatz/dotfiles/templates/env.zsh.tera", mode = "template" }
-"~/.gnupg/gpg-agent.conf" = { source = "~/dev/wrslatz/dotfiles/templates/gpg-agent.conf.tera", mode = "template", permissions = "0600" }
+"~/.config/gh/config.yml" = { source = "../../../templates/gh-config.yml.tera", mode = "template", permissions = "0600" }
+"~/.config/zsh/env.zsh" = { source = "../../../templates/env.zsh.tera", mode = "template" }
+"~/.gnupg/gpg-agent.conf" = { source = "../../../templates/gpg-agent.conf.tera", mode = "template", permissions = "0600" }
 "~/.zshenv/local-bin" = { line = 'export PATH="$HOME/.local/bin:$PATH"' }
 
 [tasks."dotfiles:git-status"]
