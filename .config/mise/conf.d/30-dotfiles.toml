@@ -1,0 +1,85 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+[settings]
+dotfiles.root = "~/dev/wrslatz/dotfiles"
+
+[env]
+DOTFILES_DIR = "{{ env.HOME }}/dev/wrslatz/dotfiles"
+
+[dotfiles]
+# mise config
+"~/.config/mise" = ".."
+# main files
+"~/.zshrc" = "../../../.zshrc"
+"~/.zprofile" = "../../../.zprofile"
+"~/.profile" = "../../../.profile"
+"~/.gitconfig" = "../../../.gitconfig"
+"~/.config/ghostty/config" = "../../../.config/ghostty/config"
+"~/.config/starship.toml" = "../../../.config/starship.toml"
+"~/.oh-my-zsh/custom/aliases.zsh" = "../../../.oh-my-zsh/custom/aliases.zsh"
+# templates
+"~/.config/gh/config.yml" = { source = "../../../templates/gh-config.yml.tera", mode = "template", permissions = "0600" }
+"~/.config/zsh/env.zsh" = { source = "../../../templates/env.zsh.tera", mode = "template" }
+"~/.gnupg/gpg-agent.conf" = { source = "../../../templates/gpg-agent.conf.tera", mode = "template", permissions = "0600" }
+"~/.zshenv/local-bin" = { line = 'export PATH="$HOME/.local/bin:$PATH"' }
+
+[tasks."dotfiles:git-status"]
+description = "Check for uncommitted dotfiles changes or drift"
+run = """
+set -euo pipefail
+if [ -n "$(git -C "$DOTFILES_DIR" status --porcelain)" ]; then
+  printf "Error: dotfiles repo working directory is not clean. Commit or stash before syncing.\n"
+  git -C "$DOTFILES_DIR" --no-pager diff
+  exit 1
+fi
+printf "Dotfiles repo working directory is clean.\n"
+"""
+
+[tasks."dotfiles:update"]
+description = "Verify clean dotfiles repo, pull latest remote changes"
+depends = ["dotfiles:git-status"]
+run = """
+set -euo pipefail
+printf "Pulling latest dotfiles...\n"
+git -C "$DOTFILES_DIR" pull --ff-only
+printf "Dotfiles pulled.\n"
+"""
+
+[tasks."dotfiles:apply"]
+description = "Apply dotfiles updates"
+run = """
+printf "Applying latest dotfiles...\n"
+mise dotfiles apply
+printf "Dotfiles applied.\n"
+"""
+
+[tasks."dotfiles:save"]
+description = "Save local changes (e.g. VS Code extensions) and show the diff"
+depends = ["dotfiles:git-status"]
+run = """
+set -euo pipefail
+# Sync modified local files back into the dotfiles repository
+mise dotfiles save
+
+if [ -n "$(git -C "$DOTFILES_DIR" status --porcelain)" ]; then
+  printf "Changes detected in dotfiles repo:\n"
+  git -C "$DOTFILES_DIR" --no-pager diff
+  printf "\nReview the diff above, then commit and push when ready.\n"
+else
+  printf "No dotfiles changes detected.\n"
+fi
+"""
+
+[tasks.update]
+description = "Full sync: update dotfiles -> bootstrap deps -> upgrade tools/repos -> push changes"
+run = [
+  "mise run dotfiles:update",
+  "mise run dotfiles:apply",
+  "mise bootstrap --update",
+  "mise upgrade",
+  "mise bootstrap packages upgrade",
+  "sudo apt update && sudo apt upgrade -y",
+  "mise dotfiles status",
+  "mise run dotfiles:save",
+  "mise doctor",
+]

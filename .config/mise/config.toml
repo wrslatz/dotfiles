@@ -15,6 +15,10 @@ locked_verify_provenance = true
 pin = true
 self_update.auto = true
 
+[settings.write_targets]
+packages = "~/.config/mise/conf.d/20-bootstrap.toml"
+dotfiles = "~/.config/mise/conf.d/30-dotfiles.toml"
+
 [env]
 GOPATH = "{{env.HOME}}/go"
 _.path = [
