@@ -73,6 +73,7 @@ fi
 [tasks.update]
 description = "Full sync: update dotfiles -> bootstrap deps -> upgrade tools/repos -> push changes"
 run = [
+  "mise self-update",
   "mise run dotfiles:update",
   "mise run dotfiles:apply",
   "mise bootstrap --update",
